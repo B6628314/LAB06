@@ -1,0 +1,10 @@
+* EE09 — N-channel enhancement MOSFET Drain-to-Gate Feedback Q-point reference netlist
+* Reference: VDD=12 V, RD=2 kOhm, RS=0, RG=1000 kOhm, VT=2 V, K=1 mA/V^2
+VDD 1 0 DC 12
+RD 1 2 2k
+RG 2 3 1Meg
+M1 2 3 0 0 EMOS W=1u L=1u
+.model EMOS NMOS(VTO=2 KP=2m LAMBDA=0)
+.op
+.print op v(2) v(3) i(VDD)
+.end

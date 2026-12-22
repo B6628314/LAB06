@@ -1,0 +1,12 @@
+* EE07 — N-channel enhancement MOSFET Fixed Bias Q-point reference netlist
+* Reference: VDD=15 V, RD=2 kOhm, RS=0, VG=+4 V, VT=2 V, K=1 mA/V^2
+* Level-1 NMOS square-law: KP = 2 * K = 2 mA/V^2, W/L = 1
+VDD 1 0 DC 15
+RD 1 2 2k
+M1 2 3 0 0 EMOS W=1u L=1u
+VGG 3 0 DC 4
+RG 3 0 1Meg
+.model EMOS NMOS(VTO=2 KP=2m LAMBDA=0)
+.op
+.print op v(2) v(3) i(VDD)
+.end

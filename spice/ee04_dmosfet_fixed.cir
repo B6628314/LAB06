@@ -1,0 +1,13 @@
+* EE04 — N-channel depletion MOSFET Fixed Bias Q-point reference netlist
+* Reference: VDD=15 V, RD=0.5 kOhm, RS=0, VG=+1 V, IDSS=8 mA, VP=-4 V
+* Level-1 NMOS with VTO=-4 V acts as depletion-mode device.
+* KP = 2 * K = 2 * (IDSS / VP^2) = 1 mA/V^2, W/L = 1
+VDD 1 0 DC 15
+RD 1 2 0.5k
+M1 2 3 0 0 DMOS W=1u L=1u
+VGG 3 0 DC 1
+RG 3 0 1Meg
+.model DMOS NMOS(VTO=-4 KP=1m LAMBDA=0)
+.op
+.print op v(2) v(3) i(VDD)
+.end

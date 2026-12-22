@@ -36,12 +36,65 @@ python -m http.server 8000
 http://localhost:8000/fet_bias_q_point_analyzer_lab_06.html
 ```
 
-### วิธีที่ 3 — เปิดผ่าน GitHub Pages (ถ้าเปิดใช้งาน)
+### วิธีที่ 3 — รันผ่าน Flask (`app.py`)
+
+```bash
+python -m pip install -r requirements.txt
+python app.py
+```
+
+แล้วเปิด `http://127.0.0.1:5000/` (มี JSON API: `GET /api/presets`, `GET /api/solve/EE02`, `POST /api/solve`)
+
+### วิธีที่ 4 — เปิดผ่าน GitHub Pages (ถ้าเปิดใช้งาน)
 
 ไปที่ repo → **Settings → Pages → Deploy from a branch → main / (root)** แล้วเปิด:
 
 ```
 https://b6628314.github.io/LAB06/fet_bias_q_point_analyzer_lab_06.html
+```
+
+### วิธีที่ 5 — Deploy บน Vercel (มี `vercel.json` พร้อม)
+
+1. import repo `LAB06` ใน Vercel
+2. Framework Preset: Other — Vercel ใช้ `app.py` (Flask) ตาม `vercel.json`
+3. เปิด URL ที่ Vercel ให้มา ระบบจะแสดงหน้า FET Bias & Q-Point Analyzer
+
+## โครงสร้างโปรเจกต์
+
+```
+LAB06/
+├── app.py                              # Flask entry point + JSON API (Vercel-ready)
+├── requirements.txt                    # Flask
+├── vercel.json                         # Vercel Python build/route config
+├── .python-version                     # 3.12
+├── .gitignore
+├── README.md
+├── fet_bias_q_point_analyzer_lab_06.html   # เว็บแอปหลัก (standalone)
+├── Lab06_FET_AI_Development_2-2569.html    # เอกสาร Engineering Requirements (Lab 06)
+├── Lab05_JFET_Project_Design_2-2569.html   # เอกสารอ้างอิง Project Design (Lab 05)
+├── docs/
+│   ├── ideas.md                        # แนวคิด + AI Review
+│   ├── design.md                       # Requirements, Acceptance, Data Contract, Diagram
+│   ├── validation.md                   # ผลตรวจสมการ/กรณีทดสอบ + หลักฐาน
+│   └── evidence/*.png                  # ภาพหลักฐานการใช้งาน Web UI
+├── outputs/
+│   ├── q_point_results.json            # ผลคำนวณ Q-Point EE01–EE09 (จาก Python solver)
+│   └── q_point_summary.csv
+├── public/
+│   ├── index.html                      # สำเนาแอปสำหรับ static deployment
+│   └── static/favicon.svg
+├── spice/
+│   ├── README.md
+│   ├── ee02_jfet_self_bias.cir
+│   ├── ee04_dmosfet_fixed.cir
+│   ├── ee07_emosfet_fixed.cir
+│   └── ee09_emosfet_feedback.cir
+└── src/
+    ├── generate_outputs.py             # สร้าง outputs/ จาก Python solver
+    └── fet_analyzer/
+        ├── __init__.py
+        ├── presets.py                  # พารามิเตอร์อ้างอิง EE01–EE09
+        └── solver.py                   # Python reference solver (ตรงกับ JS)
 ```
 
 ## ไฟล์ในโปรเจกต์
@@ -50,7 +103,14 @@ https://b6628314.github.io/LAB06/fet_bias_q_point_analyzer_lab_06.html
 |---|---|
 | `fet_bias_q_point_analyzer_lab_06.html` | เว็บแอปหลัก (HTML เดี่ยว ใช้ Tailwind CDN + SVG กราฟ/แผนผังวงจร) — ปรับพารามิเตอร์ผ่าน slider/ตัวเลข คำนวณ Q-Point แสดงสมการทีละขั้นและตรวจสอบ Saturation Region |
 | `Lab06_FET_AI_Development_2-2569.html` | เอกสาร Engineering Requirements / แนวทางพัฒนา (Student-designed Web UI) |
+| `Lab05_JFET_Project_Design_2-2569.html` | เอกสาร Lab 05 Project Design (แนวทางโครงสร้างโปรเจกต์/เอกสารอ้างอิง) |
+| `app.py`, `requirements.txt`, `vercel.json` | Flask server/API สำหรับรันในเครื่องหรือ deploy บน Vercel |
+| `src/fet_analyzer/` | Python solver (`presets.py`, `solver.py`) ให้ผลตรงกับแอป HTML — รัน `python src/generate_outputs.py` เพื่อสร้างผลลัพธ์ใหม่ |
+| `outputs/` | ผลคำนวณ Q-Point ทั้ง 9 กรณี (`q_point_results.json`, `q_point_summary.csv`) |
+| `docs/ideas.md`, `docs/design.md`, `docs/validation.md` | เอกสาร Idea/Scope, Requirements/Design, และ Validation ตามแนวทาง Lab 05–06 |
 | `docs/evidence/*.png` | ภาพหลักฐานการใช้งาน Web UI จริงสำหรับการตรวจรับ (Coverage, Equation Consistency, Graphical Q-Point, Sensitivity, Model Limits) |
+| `spice/*.cir` | Netlist อ้างอิงสำหรับ ngspice (EE02, EE04, EE07, EE09) |
+| `public/` | ไฟล์ static สำหรับ deployment (`index.html`, `static/favicon.svg`) |
 
 ## กรณีศึกษา EE01–EE09
 

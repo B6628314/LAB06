@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENG29 2121 · Lab 05 — JFET Project: Design, Build &amp; Verify</title>
+<style>
+:root{--paper:#f3f7fa;--ink:#17344b;--navy:#103658;--teal:#07766e;--tint:#eaf6f2;--line:#cedde7;--muted:#486275;--shade:#f6fafc;--warm:#a65a2c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.82 "Noto Sans Thai",Tahoma,Arial,sans-serif}
+.shell{max-width:1160px;margin:auto;padding:0 25px}.hero{background:var(--navy);border-bottom:5px solid #27ac9c;color:white;padding:40px 0 37px}
+.hero .overline{font-weight:800;color:#aee2dd;letter-spacing:.095em;font-size:.77rem;margin:0}.hero h1{line-height:1.19;font-size:clamp(2rem,4.2vw,3.2rem);margin:10px 0 14px}.hero h1 small{display:block;font-size:.50em;line-height:1.55;font-weight:500;margin-top:8px;color:#d3efec}.hero p{max-width:920px;margin:10px 0}.hero-meta{font-size:.88rem;color:#e8f5f8}
+nav{display:flex;flex-wrap:wrap;gap:7px;padding:14px 0}nav a{padding:5px 10px;background:white;border:1px solid var(--line);border-radius:6px;font-size:.80rem;text-decoration:none}
+a{color:#125e8d;text-underline-offset:3px}a:focus-visible,summary:focus-visible,.scroll:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+main{padding-bottom:30px}section{background:white;border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(19px,3vw,31px);scroll-margin-top:14px}
+.kicker{font-weight:800;color:var(--teal);font-size:.78rem;letter-spacing:.075em;margin:0}h2{font-size:clamp(1.35rem,2.7vw,1.95rem);line-height:1.32;margin:7px 0 15px;color:var(--navy)}h3{font-size:1.13rem;line-height:1.4;margin:23px 0 10px;color:var(--navy)}
+p{margin:0 0 12px}ul,ol{padding-left:1.55em;margin:7px 0 14px}li{margin:0 0 7px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.tile{background:var(--shade);border:1px solid var(--line);border-radius:8px;padding:15px}.tile b{color:var(--navy);display:block;margin-bottom:4px}
+.notice{background:var(--tint);border-left:4px solid var(--teal);border-radius:4px;padding:13px 17px;margin:17px 0}.notice.warn{background:#fff4ea;border-color:var(--warm);color:#74421e}.notice.info{background:#eef5ff;border-color:#4d7fa9;color:#264c6f}.soft{color:var(--muted);font-size:.9rem}
+.scroll{overflow-x:auto;max-width:100%}.diagram{border:1px solid var(--line);border-radius:8px;background:#f7fafc}.diagram svg{display:block;min-width:680px;width:100%;height:auto;font-family:Tahoma,Arial,sans-serif}figure{margin:12px 0 20px}figcaption{font-size:.85rem;color:var(--muted);padding-top:7px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.65}th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line)}th{background:#eaf2f8;color:var(--navy)}tr:nth-child(even) td{background:#f9fbfd}.time{white-space:nowrap}.wide{min-width:720px}
+code,pre{font-family:ui-monospace,Consolas,Menlo,monospace}code{background:#eaf0f5;border-radius:3px;padding:2px 4px;font-size:.9em;overflow-wrap:anywhere}
+pre{background:#f4f7fb;border:1px solid var(--line);border-radius:7px;padding:13px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.6}pre code{background:transparent;padding:0;font-size:inherit}
+.math{font:1.22rem/1.7 "Cambria Math",Georgia,serif;text-align:center;background:#f6fafc;border:1px solid #dce7ee;border-radius:7px;padding:10px;margin:10px 0 14px;overflow-wrap:anywhere}
+details{border:1px solid var(--line);border-radius:8px;padding:11px 14px;background:#fcfdff;margin:12px 0}summary{font-weight:750;color:var(--navy);cursor:pointer}
+.checklist{list-style:none;margin:8px 0;padding:0}.checklist li::before{content:"☐";margin-right:10px;color:var(--teal);font-weight:700}
+svg text{font-family:Tahoma,Arial,sans-serif}
+footer{max-width:1160px;margin:0 auto;padding:0 25px 35px;font-size:.81rem;color:var(--muted)}
+@media(max-width:760px){.shell{padding:0 14px}.two{grid-template-columns:1fr}.hero{padding:27px 0}.diagram svg{min-width:720px}}
+@media print{body{background:white;font-size:10pt;line-height:1.5}.hero{background:#fff;color:#103658;padding:0 0 13px;border-bottom:3px solid #07766e}.hero .overline,.hero h1 small,.hero-meta{color:#103658}h1{font-size:26pt!important}nav{display:none}.shell{max-width:none;padding:0}section{border:0;border-bottom:1px solid #ddd;border-radius:0;padding:15px 0;margin:0;break-inside:auto}h2,h3{break-after:avoid}figure,.tile,tr,.notice{break-inside:avoid}.scroll{overflow:visible}.diagram svg{min-width:0}table{font-size:8pt}th,td{padding:5px 7px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="shell">
+<p class="overline">ENG29 2121 · COMPUTER PROGRAMMING FOR ELECTRICAL ENGINEERS</p>
+<h1>Lab 05 · Individual JFET Project <small>Think First · Design · Build · Verify · Submit</small></h1>
+<p><strong>งานเดี่ยว (Individual Lab)</strong> · คุณจะเริ่ม Project ใหม่จากความรู้ Engineering Electronics เรื่อง <strong>N-channel JFET Transfer Characteristic และ Self-Bias</strong> โดยใช้ใบงานนี้ทำตามขั้นตอนตั้งแต่คิดโจทย์เองจนส่ง GitHub Repository ของคุณ</p>
+<p class="hero-meta">ปี 2 · ภาค 2/2569 · บรรยาย 1 ชั่วโมง + Lab 3 ชั่วโมง (180 นาที) · CLO1, CLO2, <b>CLO3 (หลัก)</b>, CLO4</p>
+</div></header>
+<div class="shell">
+<nav aria-label="สารบัญ">
+<a href="#mission">งานเดี่ยว</a><a href="#timeline">180 นาที</a><a href="#physics">สมการ + วงจร</a><a href="#prepare">Step 0</a><a href="#ideas">Step 1</a><a href="#workflow">Step 2</a><a href="#spec">Step 3</a><a href="#design">Step 4</a><a href="#build">Step 5–6</a><a href="#verify">Step 7</a><a href="#submit">Step 8</a>
+</nav>
+<main>
+<section id="mission">
+<p class="kicker">01 / NEW PROJECT</p><h2>เริ่มโครงงานใหม่ ไม่ต่อจาก BJT Simulator</h2>
+<p>ใน Lab 2–4 นักศึกษาฝึกให้ AI ช่วยสร้าง BJT Simulator จากโจทย์ที่กำหนดไว้แล้ว แต่ <strong>Lab 5 เปลี่ยนบทบาทให้นักศึกษาเป็นผู้ออกแบบโจทย์และระบบ</strong> โดยเริ่มจากไอเดียของคุณเองก่อนใช้ AI แล้วจึงใช้ Superpowers ช่วยตรวจแนวคิดและลงมือพัฒนา <strong>นักศึกษา 1 คน = 1 โครงงาน = 1 GitHub Repository</strong></p>
+<div class="two">
+<div class="tile"><b>เป้าหมายด้าน Software Design (CLO3)</b>เขียน Problem Statement, ขอบเขต, Functional / Non-functional Requirements, Acceptance Criteria, Input/Output Contract และ Architecture ที่เชื่อมโยงกันได้</div>
+<div class="tile"><b>เป้าหมายด้าน Programming &amp; Engineering</b>โปรแกรม Python คำนวณ Transfer Curve และหาจุดทำงาน Self-Bias ที่ตรวจสอบได้ พร้อมแสดง Units และข้อจำกัดของแบบจำลอง</div>
+</div>
+<div class="notice"><strong>Scope ของ Lab 5:</strong> N-channel JFET หนึ่งชนิด, DC Transfer Characteristic และ DC Self-Bias ตามแบบจำลอง Shockley; ให้เลือกวิธีนำเสนอเป็น Python CLI / Jupyter / Simple Plot ได้เอง <strong>ไม่บังคับ Flask, ngspice, Playwright, GUI หรือ MOSFET ในคาบนี้</strong></div>
+<p>สร้างโฟลเดอร์ Project และ Git Repository ใหม่ (เช่น <code>jfet-analyzer</code>) สำหรับงานของคุณ ห้ามใช้ Repository BJT เดิมเป็นที่ส่งงานนี้ <b>ทำตาม Step 0–8 ตามลำดับ</b> โดยทุก Step มีงานที่ต้องลงมือทำและสิ่งที่ต้องตรวจ</p>
+</section>
+<section id="timeline">
+<p class="kicker">LAB ROADMAP / 180 MINUTES</p><h2>แผนเวลา: ดูช่วงของ Step ที่คุณกำลังทำ</h2>
+<div class="scroll"><table class="wide"><thead><tr><th class="time">เวลา</th><th>กิจกรรม</th><th>หลักฐานก่อนผ่านช่วง</th></tr></thead><tbody>
+<tr><td class="time">0–25 นาที</td><td>Step 1: คิดโจทย์เอง (10) + ร่าง Scope เอง (15) — ก่อนเปิด AI</td><td><code>ideas.md</code> หัวข้อ Before AI</td></tr>
+<tr><td class="time">25–50 นาที</td><td>Step 2: เปิด OpenCode ใช้ Superpowers Review สิ่งที่คุณคิดแล้ว</td><td><code>ideas.md</code> ส่วน AI Review</td></tr>
+<tr><td class="time">50–70 / 70–85 นาที</td><td>Step 3–4: Requirements, Input/Output Contract และ Diagram</td><td><code>design.md</code> + Diagram + Design Decision</td></tr>
+<tr><td class="time">85–130 นาที</td><td>Step 5: ให้ AI สร้าง Transfer Model แล้วคุณรันกราฟเอง</td><td>Python รันได้และกราฟมีหน่วย</td></tr>
+<tr><td class="time">130–160 นาที</td><td>Step 6: เพิ่ม Self-Bias Solver แล้วตรวจ Q-point / Region</td><td>ค่าคำนวณและ Warning</td></tr>
+<tr><td class="time">160–170 / 170–180 นาที</td><td>Step 7–8: Verification แล้ว Commit, Push และส่ง Moodle</td><td><code>validation.md</code> ≥ 4 cases + Repository URL + SHA</td></tr>
+</tbody></table></div>
+<h3>Lecture ก่อน Lab · 60 นาที</h3>
+<p>15 นาที: Requirements vs Implementation · 15 นาที: Data Contract / Physical Region · 15 นาที: Function / Loop / Branch / Return ในโปรแกรม JFET · 15 นาที: Evidence-based Verification และการเลือก Physical Root</p>
+</section>
+<section id="physics">
+<p class="kicker">REFERENCE / READ BEFORE STEP 1</p><h2>สมการและภาพวงจรสำหรับตรวจโปรแกรมของคุณ</h2>
+<p>ศึกษาเฉพาะ <strong>N-channel JFET</strong> และกำหนดสัญลักษณ์ <b>V<sub>P</sub> = V<sub>GS(off)</sub> &lt; 0</b> ในเอกสารนี้ เพื่อหลีกเลี่ยงความสับสนกับบางตำราที่ใช้ค่าขนาดบวกของ Pinch-off Voltage</p>
+<div class="math">I<sub>D</sub> = I<sub>DSS</sub> (1 − V<sub>GS</sub> / V<sub>P</sub>)<sup>2</sup></div>
+<p>สมการ Shockley ใช้คำนวณ Transfer Characteristic ในช่วง <b>V<sub>P</sub> ≤ V<sub>GS</sub> ≤ 0</b> โดยสมมติว่า JFET อยู่ในบริเวณ Pinch-off/Saturation ที่เหมาะสม หาก <b>V<sub>GS</sub> ≤ V<sub>P</sub></b> ให้กระแสประมาณศูนย์ (Cutoff); ถ้า <b>V<sub>GS</sub> &gt; 0</b> ให้แจ้งว่าอยู่นอกขอบเขตของ Lab นี้ ไม่ใช้สมการกำลังสองต่อไปโดยไม่ตรวจช่วง</p>
+<figure>
+<div class="scroll diagram" tabindex="0" role="region" aria-label="แผนภาพวงจร Self-Bias JFET และกราฟ Transfer Characteristic แบบแนวคิด">
+<svg viewBox="0 0 1050 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="jfet-fig-title jfet-fig-desc">
+<title id="jfet-fig-title">N-channel JFET Self-Bias และ Transfer Characteristic</title>
+<desc id="jfet-fig-desc">วงจร N-channel JFET: Drain ต่อ RD ไป VDD, Source ต่อ RS ลงกราวด์, Gate ต่อ RG ลงกราวด์ พร้อมสัญลักษณ์ Gate arrow ชี้เข้าช่องนำของ N-JFET. ทางขวาแสดงกราฟเชิงแนวคิดของกระแส ID เทียบกับ VGS และจุด Q บนเส้นโค้งโดยไม่ใส่คำตอบตัวเลข</desc>
+<rect width="1050" height="460" fill="#f7fafc"/>
+<rect x="17" y="18" width="495" height="420" rx="9" fill="#fff" stroke="#c7dae5"/>
+<rect x="528" y="18" width="505" height="420" rx="9" fill="#fff" stroke="#c7dae5"/>
+<text x="37" y="47" fill="#103658" font-size="20" font-weight="700">A · N-channel JFET Self-Bias</text>
+<text x="545" y="47" fill="#103658" font-size="20" font-weight="700">B · Transfer Characteristic</text>
+<g stroke="#395f75" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<!-- RD, channel and RS, shared ground -->
+<path d="M330 85V117M330 172V220"/>
+<rect x="319" y="117" width="22" height="55" fill="#fff"/>
+<path d="M330 220V303"/>
+<!-- N-channel JFET: one channel connects Drain to Source; gate arrow points INTO and touches that channel (no MOS oxide gap). -->
+<path d="M330 220V312" stroke-width="4"/>
+<path d="M178 259H330"/>
+<path d="M305 250L330 259L305 268Z" fill="#395f75" stroke="none"/>
+<!-- Source resistance -->
+<path d="M330 312V326"/>
+<rect x="319" y="326" width="22" height="50" fill="#fff"/>
+<path d="M330 376V402"/>
+<!-- Gate resistance -->
+<path d="M178 259V326"/>
+<rect x="167" y="326" width="22" height="50" fill="#fff"/>
+<path d="M178 376V402H330"/>
+<path d="M245 402V409M233 409H257M237 414H253M241 419H249"/>
+</g>
+<g fill="#395f75"><circle cx="330" cy="85" r="3.5"/><circle cx="178" cy="259" r="3.5"/></g>
+<g fill="#254d67" font-size="16">
+<text x="330" y="76" text-anchor="middle" font-weight="700">+VDD</text>
+<text x="349" y="150" font-weight="700">RD</text>
+<text x="349" y="358" font-weight="700">RS</text>
+<text x="119" y="358" font-weight="700">RG</text>
+<text x="350" y="242" font-weight="700">D</text>
+<text x="145" y="252" font-weight="700">G</text>
+<text x="350" y="297" font-weight="700">S</text>
+<text x="349" y="280" font-size="13">Q1 (N-JFET)</text>
+<text x="258" y="432" text-anchor="middle" font-size="13">GND</text>
+<text x="44" y="118" font-size="15" fill="#486275">Gate current</text>
+<text x="44" y="138" font-size="15" fill="#486275">I<tspan baseline-shift="sub" font-size="11">G</tspan> ≈ 0</text>
+</g>
+<!-- Transfer plot -->
+<g transform="translate(560 84)">
+<path d="M62 13V308H430" stroke="#547087" stroke-width="2.5" fill="none"/>
+<path d="M62 13L57 24M62 13L67 24M430 308L418 302M430 308L418 314" stroke="#547087" stroke-width="2" fill="none"/>
+<text x="26" y="22" fill="#254d67" font-size="19" font-weight="700">I<tspan baseline-shift="sub" font-size="12">D</tspan></text>
+<text x="399" y="342" fill="#254d67" font-size="19" font-weight="700">V<tspan baseline-shift="sub" font-size="12">GS</tspan></text>
+<text x="63" y="329" fill="#486275" font-size="14" text-anchor="middle">V<tspan baseline-shift="sub" font-size="10">P</tspan></text>
+<text x="377" y="329" fill="#486275" font-size="14" text-anchor="middle">0 V</text>
+<path d="M62 308 Q165 296 230 210T377 40" fill="none" stroke="#07766e" stroke-width="4"/>
+<path d="M230 210V308M62 210H230" fill="none" stroke="#a7c6c3" stroke-dasharray="5 5" stroke-width="2"/>
+<circle cx="230" cy="210" r="7" fill="#a65a2c" stroke="#fff" stroke-width="2.5"/>
+<text x="248" y="201" fill="#815025" font-size="18" font-weight="700">Q</text>
+<text x="318" y="66" fill="#07766e" font-size="14">Shockley model</text>
+<text x="75" y="24" fill="#486275" font-size="13">I<tspan baseline-shift="sub" font-size="9">DSS</tspan></text>
+<text x="165" y="373" fill="#486275" font-size="13">Illustrative shape — not numerical data</text>
+</g>
+</svg>
+</div>
+<figcaption>ภาพที่ 1 · วงจร DC Self-Bias และตัวอย่างรูปกราฟ Transfer Characteristic (ภาพแนวคิด ไม่ใช่ค่าที่คำนวณจริง) — JFET Gate ต่อกราวด์ผ่าน R<sub>G</sub> และ Gate arrow ของ N-channel ชี้เข้าช่องนำ</figcaption>
+</figure>
+<h3>Self-Bias Equations (DC)</h3>
+<div class="math">
+V<sub>G</sub> ≈ 0, &nbsp; V<sub>S</sub> = I<sub>D</sub>R<sub>S</sub>, &nbsp; V<sub>GS</sub> = −I<sub>D</sub>R<sub>S</sub><br>
+V<sub>D</sub> = V<sub>DD</sub> − I<sub>D</sub>R<sub>D</sub>, &nbsp; V<sub>DS</sub> = V<sub>DD</sub> − I<sub>D</sub>(R<sub>D</sub> + R<sub>S</sub>)
+</div>
+<p>จุดทำงาน Q คือค่าที่สอดคล้องทั้ง Shockley Equation และ Self-Bias Equation โดยต้องเลือกคำตอบที่อยู่ในช่วง <b>V<sub>P</sub> ≤ V<sub>GS</sub> ≤ 0</b> และตรวจเงื่อนไขของแบบจำลอง <b>V<sub>DS</sub> ≥ V<sub>GS</sub> − V<sub>P</sub></b> สำหรับ N-channel JFET ในบริเวณ Saturation ภายใต้สมมติฐานอุดมคติ หากไม่ผ่าน ให้แสดง <strong>Warning / Model not applicable</strong> แทนการอ้างผลว่าเป็น Q-Point ที่เชื่อถือได้</p>
+<div class="notice warn"><strong>ระวังหน่วย:</strong> ถ้าใช้กระแสเป็น mA และความต้านทานเป็น kΩ จะได้แรงดันเป็น V; ถ้าใช้ SI ให้แปลง mA → A และ kΩ → Ω ก่อนคูณ ห้ามนำค่าคนละหน่วยไปคูณกันตรง ๆ</div>
+</section>
+<section id="prepare">
+<p class="kicker">STEP 0 / SET UP A NEW REPOSITORY</p><h2>เตรียมโฟลเดอร์โปรเจกต์ใหม่ของคุณ</h2>
+<ol>
+<li>เปิด Terminal และตรวจว่า Python กับ Git ใช้ได้: <code>python --version</code> และ <code>git --version</code> (บางเครื่องใช้ <code>python3</code> แทน <code>python</code>)</li>
+<li>สร้างโฟลเดอร์ใหม่ชื่อ <code>jfet-analyzer</code> แยกจาก BJT Simulator จากนั้นเปิดโฟลเดอร์นี้ด้วย OpenCode</li>
+<li>เริ่ม Git Repository ใหม่โดยพิมพ์คำสั่งตามลำดับ:</li>
+</ol>
+<pre><code>mkdir jfet-analyzer
+cd jfet-analyzer
+git init
+git branch -M main</code></pre>
+<p class="soft">ถ้าสร้างโฟลเดอร์ด้วย File Manager แล้ว ให้เปิด Terminal ที่โฟลเดอร์นั้นและเริ่มที่ <code>git init</code> ไม่ต้องสร้างซ้ำ</p>
+<ol start="4"><li>ตรวจแพ็กเกจสำหรับกราฟด้วย <code>python -c "import matplotlib"</code> หากยังไม่มี ให้ใช้ <code>python -m pip install matplotlib</code></li><li>ในขั้นนี้ยัง <b>ไม่ต้องให้ AI คิดโจทย์หรือสร้างโค้ด</b> เพราะ Step 1 ต้องเก็บแนวคิดของคุณก่อน</li></ol>
+<div class="notice"><strong>✓ ตรวจว่าเสร็จ:</strong> คุณเปิด Project ใหม่ใน OpenCode ได้ และคำสั่ง <code>git status</code> ทำงานโดยไม่แจ้งว่า “not a git repository”</div>
+</section>
+<section id="ideas">
+<p class="kicker">STEP 1 / THINK FIRST · 0–25 MIN</p><h2>คิดและร่างโจทย์เองก่อนให้ AI ช่วย</h2>
+<p><strong>10 นาทีแรกยังไม่เปิด AI เพื่อ Brainstorm</strong> ให้สร้างไฟล์ <code>docs/ideas.md</code> แล้วเขียนคำตอบด้วยภาษาของคุณเองก่อน: ใครจะใช้โปรแกรม? ต้องรับค่าอะไร? ต้องแสดงผลอะไร? ข้อจำกัดทางวงจรคืออะไร?</p>
+<div class="two">
+<div class="tile"><b>นาทีที่ 0–10 · เขียนไอเดียเอง</b>บันทึกอย่างน้อย 5 บรรทัด: ผู้ใช้, ปัญหา, Inputs, Outputs และสิ่งที่ต้องระวังทาง Engineering Electronics ในหัวข้อ <code>Before AI</code></div>
+<div class="tile"><b>นาทีที่ 10–25 · ร่างขอบเขตด้วยตัวเอง</b>ตั้งชื่อ Project, เขียน Problem Statement 2–3 ประโยค, ระบุ Minimum Features ที่จะทำวันนี้, Out-of-Scope และเหตุผลที่เลือกขอบเขตนี้</div>
+</div>
+<figure>
+<div class="scroll diagram" tabindex="0" role="region" aria-label="แผนภาพกระบวนการคิดของนักศึกษา การทบทวนโดย AI การออกแบบ และการตรวจสอบโดยนักศึกษา">
+<svg viewBox="0 0 1010 224" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="process5-title process5-desc">
+<title id="process5-title">Student-led design process</title>
+<desc id="process5-desc">คุณคิดโจทย์และร่างขอบเขตด้วยตนเองก่อน จากนั้นให้ AI Review ออกแบบ Software ให้ AI ช่วย Build และตรวจผลด้วยตนเอง</desc>
+<rect width="1010" height="224" fill="#f7fafc"/>
+<defs><marker id="p5arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#547087"/></marker></defs>
+<g font-size="16" fill="#17344b" text-anchor="middle">
+<rect x="18" y="56" width="170" height="104" rx="9" fill="#e2f3ef" stroke="#07766e" stroke-width="2"/>
+<text x="103" y="87" font-weight="700">01 · Individual</text><text x="103" y="111">คิดโจทย์เอง</text><text x="103" y="136" font-size="13" fill="#486275">No AI yet</text>
+<rect x="221" y="56" width="170" height="104" rx="9" fill="#e2f3ef" stroke="#07766e" stroke-width="2"/>
+<text x="306" y="87" font-weight="700">02 · Own Scope</text><text x="306" y="111">ร่าง Scope เอง</text><text x="306" y="136" font-size="13" fill="#486275">My decision</text>
+<rect x="423" y="56" width="170" height="104" rx="9" fill="#eef3fa" stroke="#94b7c8" stroke-width="2"/>
+<text x="508" y="87" font-weight="700">03 · AI Review</text><text x="508" y="111">ถาม–ท้วง–ชี้ช่องว่าง</text><text x="508" y="136" font-size="13" fill="#486275">Superpowers</text>
+<rect x="625" y="56" width="170" height="104" rx="9" fill="#eef3fa" stroke="#94b7c8" stroke-width="2"/>
+<text x="710" y="87" font-weight="700">04 · Design &amp; Build</text><text x="710" y="111">Diagram → Python</text><text x="710" y="136" font-size="13" fill="#486275">AI-assisted</text>
+<rect x="826" y="56" width="168" height="104" rx="9" fill="#fff4ea" stroke="#a65a2c" stroke-width="2"/>
+<text x="910" y="87" font-weight="700">05 · Verify</text><text x="910" y="111">นักศึกษาตรวจผล</text><text x="910" y="136" font-size="13" fill="#486275">Engineering check</text>
+</g>
+<g stroke="#547087" stroke-width="2.5" marker-end="url(#p5arr)">
+<path d="M189 108H218"/><path d="M392 108H420"/><path d="M594 108H622"/><path d="M796 108H823"/>
+</g>
+<text x="20" y="26" fill="#07766e" font-size="13.5" font-weight="700">WHO MAKES THE DECISION?</text>
+<text x="20" y="200" fill="#486275" font-size="14">AI ช่วยให้ทำงานเร็วขึ้น แต่ผู้เรียนต้องเลือกขอบเขต ตรวจสมการ และรับผิดชอบผลลัพธ์</text>
+</svg>
+</div>
+<figcaption>ภาพที่ 2 · Student-led workflow: แนวคิดของนักศึกษาต้องมาก่อน AI และคุณตรวจทานแบบของตัวเองก่อนลงมือสร้างโปรแกรม</figcaption>
+</figure>
+<h3>ชิ้นงานช่วง Brainstorming</h3>
+<p>สร้าง <code>docs/ideas.md</code> โดยแบ่งเป็น <code>Before AI</code> และ <code>AI Review</code> ก่อนเปิด AI ต้องมี <code>Before AI</code> ของคุณเองแล้ว ใน Step 2 จึงเพิ่มคำแนะนำจาก AI และเหตุผลที่คุณเห็นด้วยหรือไม่เห็นด้วย <b>✓ ตรวจว่าเสร็จ:</b> คุณอธิบายไอเดียและ Scope ของคุณโดยไม่ต้องอ่านคำตอบจาก AI ได้</p>
+</section>
+<section id="workflow">
+<p class="kicker">STEP 2 / OPENCODE + AI REVIEW · 25–50 MIN</p><h2>ให้ Superpowers ช่วย Review แนวคิดที่คุณเขียนแล้ว</h2>
+<div class="scroll"><table><thead><tr><th>เครื่องมือ</th><th>เมื่อใดจึงใช้</th><th>ผลที่ต้องตรวจด้วยตนเอง</th></tr></thead><tbody>
+<tr><td><b>Superpowers · brainstorming</b></td><td>หลังคุณเขียน <code>Before AI</code> ใน ideas.md</td><td>AI ถามอะไร คุณเลือกหรือปฏิเสธอะไร เพราะอะไร</td></tr>
+<tr><td><b>diagram-design</b></td><td>เมื่อมี Requirements ขั้นต้นแล้ว</td><td>เส้นทางข้อมูล Input → Function → Output ถูกต้องหรือไม่</td></tr>
+<tr><td><b>Superpowers · writing-plans</b></td><td>หลังคุณตรวจและอนุมัติ Design เอง</td><td>แผนแบ่งงาน Transfer ก่อน Self-Bias เพื่อรันทดสอบได้ทีละส่วน</td></tr>
+<tr><td><b>Verification before completion</b></td><td>ก่อนแจ้งว่างานเสร็จ</td><td>ผลรันจริงต้องปรากฏ ไม่ใช่ AI บอกว่า “น่าจะผ่าน”</td></tr>
+</tbody></table></div>
+<p>เปิดโฟลเดอร์ <code>jfet-analyzer</code> ใน OpenCode แล้วตรวจว่า Agent มองเห็น Skill ถ้าไม่พร้อม ให้ใช้ Prompt แบบปกติช่วย Review ได้เช่นกัน <b>ลงมือทำ:</b> คัดลอกไอเดียใน <code>docs/ideas.md</code> ส่วน <code>Before AI</code> ลงใน Prompt ด้านล่าง แล้วตอบคำถามของ AI ทีละข้อ <strong>ไม่ต้องติดตั้ง Impeccable หรือ Playwright MCP ใน Lab นี้</strong></p>
+<h3>Prompt สำหรับ Step 2: ให้ AI ตรวจไอเดียที่คุณคิดเอง</h3>
+<pre><code>Use the brainstorming skill as a reviewer, not the project owner.
+I am a second-year Electrical Engineering student starting a NEW INDIVIDUAL Python project.
+Topic: N-channel JFET transfer characteristic and self-bias analysis.
+Below is MY initial problem statement and scope that I wrote BEFORE AI:
+[Paste MY own ideas here]
+
+Ask me one focused question at a time. Identify missing requirements,
+model-validity constraints, and ambiguous inputs/outputs.
+Do not write code yet. Offer alternatives and wait for MY design approval.
+Keep Lab 5 feasible within one 3-hour session.</code></pre>
+<h3>Prompt สำหรับ Step 4: ให้ AI วางแผนจากแบบที่คุณอนุมัติ</h3>
+<pre><code>I reviewed and APPROVED my own specification: [paste docs/design.md].
+Use diagram-design to draw the actual data flow and module boundaries.
+Keep Python functions small and units explicit. We only need a CLI/notebook PoC
+with one transfer curve and one JFET self-bias Q-point.
+After I review the diagram, use writing-plans to produce small implementation steps.
+Do not copy or modify my old BJT repository.
+Do not use a web framework, ngspice, or extra dependencies unless needed.</code></pre>
+<div class="notice"><strong>✓ ตรวจว่าเสร็จ:</strong> เติม <code>AI Review</code> ใน <code>docs/ideas.md</code> อย่างน้อย 2 ข้อ พร้อมเหตุผลที่คุณยอมรับ/ปฏิเสธข้อเสนอ AI ได้แล้ว <b>AI เขียนสมการและโค้ดได้ แต่คุณต้องตรวจคำตอบด้วยตนเอง</b></div>
+</section>
+<section id="spec">
+<p class="kicker">STEP 3 / REQUIREMENTS · 50–70 MIN</p><h2>เขียน Requirements ลงใน docs/design.md</h2>
+<p>สร้างไฟล์ <code>docs/design.md</code> แล้วเขียนข้อกำหนดเบื้องต้น <strong>ด้วยคำของคุณเอง</strong> ก่อนให้ AI ตรวจความครบถ้วน ใช้ตารางนี้เป็น Checklist ว่าต้องเขียนอะไรและจำนวนเท่าไร</p>
+<div class="scroll"><table class="wide">
+<thead><tr><th>ส่วนที่ต้องกำหนด</th><th>สิ่งที่นักศึกษาต้องส่ง</th><th>ตัวอย่างรูปแบบการเขียน (ไม่ใช่คำตอบทั้งโครงงาน)</th></tr></thead>
+<tbody>
+<tr><td>Problem Statement</td><td>ผู้ใช้ ปัญหา และประโยชน์ที่จะได้รับ</td><td>ต้องการหาความสัมพันธ์ I<sub>D</sub>–V<sub>GS</sub> และ Q-point อย่างตรวจสอบได้</td></tr>
+<tr><td>Functional Requirements</td><td>อย่างน้อย <b>3 ข้อ</b> พร้อมระบุ Input/Output</td><td>FR-01: รับ I<sub>DSS</sub> และ V<sub>P</sub> เพื่อนำไปสร้างชุดข้อมูล Transfer Curve</td></tr>
+<tr><td>Non-functional Requirements</td><td>อย่างน้อย <b>2 ข้อ</b></td><td>มีหน่วยชัดเจน และไม่แสดงผลสำเร็จหากป้อนค่าผิด</td></tr>
+<tr><td>Acceptance Criteria</td><td>อย่างน้อย <b>4 กรณี</b> ระบุ Input → Expected Behavior</td><td>กรณี V<sub>GS</sub> = 0 ต้องได้ I<sub>D</sub> = I<sub>DSS</sub></td></tr>
+<tr><td>Out-of-Scope</td><td>ระบุสิ่งที่ยังไม่ทำ</td><td>AC analysis, MOSFET, Web UI และ SPICE (หากยังไม่อยู่ใน Scope ของคุณ)</td></tr>
+</tbody></table></div>
+<div class="notice info"><strong>ก่อนเริ่มโค้ด:</strong> เมื่อคุณเขียน Requirements และวาด Diagram ใน Step 4 แล้ว ให้เพิ่มข้อความ <code>Design reviewed and approved by me</code> พร้อมเหตุผลสั้น ๆ ใน <code>docs/design.md</code> จากนั้นจึงให้ AI สร้างโปรแกรม</div>
+<h3>Input / Output Contract ที่ต้องระบุ</h3>
+<p>ระบุ Input (I<sub>DSS</sub>, V<sub>P</sub>, V<sub>GS</sub>, V<sub>DD</sub>, R<sub>D</sub>, R<sub>S</sub>), หน่วย, ขอบเขตค่า, Output ที่ต้องมี และกรณีไม่สามารถให้คำตอบได้อย่างน่าเชื่อถือ โดยเลือกระหว่าง <b>SI (A, Ω, V)</b> หรือ <b>mA, kΩ, V</b> ให้สอดคล้องทั้งระบบ ห้ามผสมหน่วยโดยไม่มีการแปลง</p>
+<div class="notice"><strong>✓ ตรวจว่าเสร็จ:</strong> มี FR อย่างน้อย 3 ข้อ, NFR อย่างน้อย 2 ข้อ, Acceptance Criteria อย่างน้อย 4 ข้อ และหน่วย Input/Output ครบ</div>
+</section>
+<section id="design">
+<p class="kicker">STEP 4 / ARCHITECTURE · 70–85 MIN</p><h2>วาด Architecture Diagram ของโปรแกรมที่คุณออกแบบ</h2>
+<p>อ่าน Diagram ตัวอย่างด้านล่าง แล้วออกแบบ Module/Data Flow Diagram ของคุณเองโดยใช้ <code>diagram-design</code> หรือ Mermaid หาก Skill ยังไม่พร้อม จากนั้นตรวจว่า <b>Input → Validate → Transfer / Self-Bias → Result + Plot</b> เชื่อมกันครบ</p>
+<figure>
+<div class="scroll diagram" tabindex="0" role="region" aria-label="Data flow ของโปรแกรม JFET จากอินพุต ผ่าน Validation แตกโมดูล Transfer และ Self-Bias แล้วแสดงผลและตรวจสอบ">
+<svg viewBox="0 0 1000 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch5-title arch5-desc">
+<title id="arch5-title">JFET Analyzer PoC: Suggested data flow</title>
+<desc id="arch5-desc">โปรแกรม CLI หรือ Notebook รับพารามิเตอร์ JFET ผ่านตัวตรวจอินพุต จากนั้นใช้โมดูล Transfer Curve และ Self-Bias Solver ที่แยกความรับผิดชอบกัน ส่งผลไปตารางและกราฟ และนักศึกษาตรวจสมการกับ acceptance cases</desc>
+<defs><marker id="arch5arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#547087"/></marker></defs>
+<rect width="1000" height="340" fill="#f7fafc"/>
+<g fill="none" stroke="#547087" stroke-width="2.5" marker-end="url(#arch5arr)">
+<path d="M193 156H228"/><path d="M399 156H430V96H462"/><path d="M399 156H430V238H462"/>
+<path d="M661 96H698V156H729"/><path d="M661 238H698V156H729"/>
+<path d="M833 210V250"/>
+</g>
+<g text-anchor="middle" fill="#17344b">
+<rect x="20" y="110" width="173" height="96" rx="8" fill="#fff" stroke="#9ab6c5" stroke-width="2"/>
+<text x="106" y="145" font-size="17" font-weight="700">User Inputs</text><text x="106" y="168" font-size="14">CLI / Notebook</text><text x="106" y="186" font-size="12.5" fill="#486275">เลือกได้เอง</text>
+<rect x="229" y="110" width="170" height="96" rx="8" fill="#fff" stroke="#9ab6c5" stroke-width="2"/>
+<text x="314" y="145" font-size="17" font-weight="700">Validate</text><text x="314" y="168" font-size="13">Units / Ranges</text><text x="314" y="187" font-size="12.5" fill="#486275">Error ≠ result</text>
+<rect x="462" y="52" width="199" height="88" rx="8" fill="#e5f5f0" stroke="#07766e" stroke-width="2"/>
+<text x="562" y="85" font-size="17" font-weight="700">Transfer Model</text><text x="562" y="109" font-size="13">I<tspan baseline-shift="sub" font-size="10">D</tspan>(V<tspan baseline-shift="sub" font-size="10">GS</tspan>) · Curve</text>
+<rect x="462" y="194" width="199" height="88" rx="8" fill="#e5f5f0" stroke="#07766e" stroke-width="2"/>
+<text x="562" y="227" font-size="17" font-weight="700">Self-Bias Solver</text><text x="562" y="251" font-size="13">Q-point · Region Check</text>
+<rect x="729" y="110" width="205" height="100" rx="8" fill="#fff" stroke="#9ab6c5" stroke-width="2"/>
+<text x="832" y="148" font-size="17" font-weight="700">Results</text><text x="832" y="172" font-size="14">Table + Plot</text><text x="832" y="191" font-size="12.5" fill="#486275">Valid / Warning</text>
+<rect x="731" y="250" width="203" height="68" rx="8" fill="#fff4ea" stroke="#a65a2c" stroke-width="2"/>
+<text x="832" y="280" font-size="17" font-weight="700">Student Verify</text><text x="832" y="300" font-size="12.5">Equation + Cases</text>
+</g>
+<text x="22" y="29" font-size="13.5" fill="#07766e" font-weight="700">ILLUSTRATIVE ARCHITECTURE — STUDENTS MAY PROPOSE A DIFFERENT DESIGN</text>
+</svg>
+</div>
+<figcaption>ภาพที่ 3 · Data Flow ตัวอย่างของ JFET Analyzer: แยก Input Validation, Transfer Model, Self-Bias Solver และผลลัพธ์ เพื่อให้นักศึกษารู้ว่าโค้ดแต่ละส่วนมีหน้าที่อะไร</figcaption>
+</figure>
+<p><b>ลงมือทำ:</b> สั่ง AI ว่า <code>Use diagram-design to draw a simple Data Flow based on my docs/design.md. Include Input, Validation, Transfer Model, Self-Bias Solver, Plot and Warning. Do not add extra features.</code> ตรวจ Diagram แล้วใส่ภาพพร้อมคำอธิบายหน้าที่แต่ละโมดูลใน <code>docs/design.md</code> เขียน <code>Design reviewed and approved by me</code> พร้อมเหตุผลที่คุณเลือกโครงสร้างนี้<br><strong>✓ ตรวจว่าเสร็จ:</strong> คุณชี้ได้ว่าฟังก์ชันใดคำนวณ Transfer และ Self-Bias รับค่าอะไรและส่งผลไปไหน</p>
+</section>
+<section id="build">
+<p class="kicker">STEP 5–6 / BUILD &amp; RUN · 85–160 MIN</p><h2>ให้ AI สร้าง Python แล้วคุณรันและตรวจทีละส่วน</h2>
+<p><b>Step 5 (85–130 นาที):</b> หลังคุณอนุมัติ Design ใน Step 4 ให้ OpenCode ใช้ Writing Plans แบ่งงานสั้น ๆ แล้วสร้าง <b>Transfer Model ก่อน</b> อย่าสั่งสร้างทุก Feature พร้อมกัน ให้ AI บอกชื่อไฟล์และคำสั่งรัน แล้วลองรันบนเครื่องคุณจริง</p>
+<div class="two">
+<div class="tile"><b>Transfer Curve</b>รับ <code>IDSS</code>, <code>VP</code>, ช่วง <code>VGS</code> แล้วใช้ Loop หรือ Array สร้างจุดข้อมูลหลายจุด แสดงกราฟ <code>ID vs VGS</code> พร้อมหน่วย mA และ V</div>
+<div class="tile"><b>Self-Bias Q-Point</b>รับ <code>VDD</code>, <code>RD</code>, <code>RS</code>, <code>IDSS</code>, <code>VP</code> แก้สมการที่เชื่อมกับ <code>VGS = -ID*RS</code> แล้วแสดง <code>IDQ</code>, <code>VGSQ</code>, <code>VDSQ</code> และ Status</div>
+</div>
+<p><b>Step 6 (130–160 นาที):</b> เมื่อกราฟ Transfer ใช้งานแล้ว ให้ AI เพิ่ม <b>Self-Bias Solver</b> โดยใช้ Bisection หรือวิธีอื่นที่อธิบายได้ แต่ต้องไม่เลือก Root จากสมการกำลังสองโดยไม่ตรวจว่าอยู่ในช่วงทางฟิสิกส์ <b>V<sub>P</sub> ≤ V<sub>GS</sub> ≤ 0</b> หาก V<sub>DS</sub> ไม่ผ่านเงื่อนไข Saturation ให้แจ้งว่าแบบจำลองไม่ครอบคลุมกรณีนี้ แทนการแสดงค่าผิดว่าเป็นผลที่ถูกต้อง</p>
+<h3>Prompt สำหรับ Step 5 — Transfer Characteristic</h3>
+<pre><code>Read my approved docs/design.md and implement ONLY the JFET transfer part first.
+Use ID = IDSS * (1 - VGS/VP)^2 in the valid range VP &lt;= VGS &lt;= 0,
+with VP &lt; 0 for an N-channel JFET. Treat VGS &lt;= VP as cutoff and reject
+invalid parameters. Generate data using a loop or array and plot
+ID (mA) vs VGS (V) with clearly labeled units.
+Show the exact command to run the Python code and the actual output.
+Keep the code small and explain each function's inputs and outputs.</code></pre>
+<p><b>ลงมือรัน:</b> ใช้ค่า <code>IDSS = 8 mA</code> และ <code>VP = −4 V</code> ตรวจว่ากราฟแสดงข้อมูลจาก VP ถึง 0 V แล้วเปลี่ยน IDSS และรันใหม่เพื่อดูว่ากราฟเปลี่ยนจริง</p>
+<h3>Prompt สำหรับ Step 6 — Self-Bias Q-Point</h3>
+<pre><code>Continue my NEW JFET project. Add N-channel JFET self-bias analysis.
+Input: VDD, RD, RS, IDSS and VP (negative).
+Gate is grounded, IG is approximately zero. Use VGS = -ID*RS.
+Solve for the physically valid root: VP &lt;= VGS &lt;= 0.
+Compute IDQ, VGSQ, VDSQ, and check VDS &gt;= VGS - VP.
+If saturation-model assumptions fail, show WARNING (not false success).
+Explain units and show the exact run command. Do not add a web app.</code></pre>
+<p><b>ลงมือรัน:</b> ใช้ <code>VDD = 15 V, RD = 2 kΩ, RS = 1 kΩ, IDSS = 8 mA, VP = −4 V</code> จด IDQ/VGSQ/VDSQ จากโปรแกรม แล้วเปลี่ยน <code>VDD = 6 V</code> เพื่อดูว่าโปรแกรมเตือนเมื่อโมเดลไม่ครอบคลุม</p>
+<div class="notice"><strong>✓ ตรวจว่าเสร็จ:</strong> คุณรันกราฟ Transfer และ Self-Bias Q-point ได้จริง เปลี่ยน Input แล้วผลเปลี่ยน และกรณี VDD ต่ำจะแสดง Warning ที่เหมาะสม</div>
+<h3>แนวทางโมดูล Python (ตัวอย่าง ไม่บังคับชื่อ)</h3>
+<pre><code>jfet-analyzer/
+├── README.md
+├── src/
+│   ├── jfet_model.py    # transfer current and curve samples
+│   └── self_bias.py     # Q-point and operating-region checks
+├── docs/
+│   ├── ideas.md         # own brainstorm + AI review
+│   ├── design.md        # requirements, acceptance, data flow
+│   └── validation.md    # manual reference comparison
+└── outputs/
+    └── transfer_curve.png</code></pre>
+<h3>Programming concepts ที่คุณควรอธิบายได้</h3>
+<div class="scroll"><table><thead><tr><th>Python</th><th>ใช้กับ JFET อย่างไร</th></tr></thead><tbody>
+<tr><td>Function + Parameters + Return</td><td>ส่ง I<sub>DSS</sub>, V<sub>P</sub>, V<sub>GS</sub> เข้า Model แล้วคืน I<sub>D</sub></td></tr>
+<tr><td>Condition / <code>if</code></td><td>แยก Valid, Cutoff, Invalid Parameter หรือ Warning</td></tr>
+<tr><td>Loop / List</td><td>สร้างชุดข้อมูลหลายค่า V<sub>GS</sub> สำหรับกราฟ</td></tr>
+<tr><td>Dictionary / Structured Output</td><td>ส่งคืน Q-point พร้อม Units และ Operating Status</td></tr>
+<tr><td>Debugging</td><td>ตามหาสาเหตุเมื่อค่าไม่ตรง โดยตรวจ Units, Equations, Conditions และรากที่เลือก</td></tr>
+</tbody></table></div>
+<p>อนุญาตให้ใช้ Python Standard Library สำหรับการคำนวณ และ <code>matplotlib</code> สำหรับกราฟหากมีอยู่หรือสามารถติดตั้งได้ ไม่จำเป็นต้องใช้ Pandas, SciPy, Flask หรือเขียน Unit Test Framework ด้วยตนเองในสัปดาห์นี้</p>
+</section>
+<section id="verify">
+<p class="kicker">STEP 7 / CHECK RESULTS · 160–170 MIN</p><h2>ตรวจผลที่คุณรันกับสมการและบันทึกลง validation.md</h2>
+<p>สร้าง <code>docs/validation.md</code> และรันอย่างน้อย <strong>4 Cases</strong> โดยแนะนำ J1, J3, J4 และ J5 (ต้องมี Transfer, Self-Bias ปกติและกรณี Warning) จากนั้นจด <b>Input → Expected → Observed → PASS/FAIL</b> ของคุณเองลงตาราง</p>
+<div class="scroll"><table class="wide"><thead><tr><th>Case</th><th>อินพุตหรือเงื่อนไข</th><th>สิ่งที่ต้องตรวจ (ยังไม่เฉลยตัวเลข)</th></tr></thead><tbody>
+<tr><td>J1</td><td>I<sub>DSS</sub> = 8 mA, V<sub>P</sub> = −4 V, V<sub>GS</sub> = 0 V</td><td>ที่ V<sub>GS</sub> = 0, I<sub>D</sub> ต้องเท่ากับ I<sub>DSS</sub></td></tr>
+<tr><td>J2</td><td>ใช้ I<sub>DSS</sub>, V<sub>P</sub> เดิม และ V<sub>GS</sub> = V<sub>P</sub></td><td>กระแสที่ Cutoff ควรเข้าใกล้ศูนย์</td></tr>
+<tr><td>J3</td><td>ใช้ค่าเดิม, V<sub>GS</sub> = −2 V</td><td>แสดงการคำนวณด้วย Shockley และเปรียบเทียบกับโปรแกรม</td></tr>
+<tr><td>J4</td><td>V<sub>DD</sub> = 15 V, R<sub>D</sub> = 2 kΩ, R<sub>S</sub> = 1 kΩ, I<sub>DSS</sub> = 8 mA, V<sub>P</sub> = −4 V</td><td>คำนวณ Q-point, ตรวจ V<sub>GS</sub> = −I<sub>D</sub>R<sub>S</sub>, V<sub>DS</sub> และ Operating Region</td></tr>
+<tr><td>J5</td><td>เปลี่ยนเฉพาะ V<sub>DD</sub> = 6 V จาก J4</td><td>ตรวจว่าใช้สมการ Shockley ได้หรือไม่; ต้องมี Warning ถ้าไม่ผ่าน</td></tr>
+<tr><td>J6</td><td>กรณี V<sub>P</sub> ≥ 0 หรือ V<sub>GS</sub> &gt; 0</td><td>ตรวจ Input Validation / Model Limit และ Error Message ที่เหมาะสม</td></tr>
+</tbody></table></div>
+<p>ข้อ J1–J3 ใช้ตรวจ <em>Transfer Model</em> ส่วน J4–J5 ตรวจ <em>Self-Bias</em> และ Operating Region คุณต้องแสดงการแทนค่าในสมการหรือเครื่องคิดเลขอย่างน้อยหนึ่งกรณี Transfer และหนึ่งกรณี Self-Bias พร้อมอธิบายว่าเลือกรากที่ถูกต้องอย่างไร</p>
+<div class="notice warn"><strong>✓ ตรวจว่าเสร็จ:</strong> คุณมีตารางอย่างน้อย 4 แถว พร้อม Expected/Observed และ PASS/FAIL ตามผลจริง มีวิธีคำนวณอ้างอิง Transfer และ Self-Bias อย่างละ 1 กรณี หากผลผิดให้เขียน FAIL แล้วแก้และรันใหม่ ไม่ใช้ภาพกราฟที่ AI วาดแทนผลคำนวณ</div>
+</section>
+<section id="submit">
+<p class="kicker">STEP 8 / SUBMIT YOUR OWN REPOSITORY</p><h2>ตรวจงานแล้ว Commit, Push และส่ง GitHub URL</h2>
+<p>เปิด <code>README.md</code> แล้วเขียนวิธีติดตั้งและคำสั่งรันโปรแกรม, ตัวอย่าง Input และ Output จากนั้นตรวจว่ามีไฟล์ทั้งหมดใน Checklist แล้วจึง Commit/Push ไป <strong>GitHub Repository ใหม่ของคุณ</strong> (ไม่ใช่ Repo BJT เดิม) และส่ง URL พร้อม Commit SHA ใน Moodle</p>
+<div class="two">
+<div class="tile"><b>Submission Checklist</b>
+<ul class="checklist"><li>New Git repository + README</li><li><code>docs/ideas.md</code> (Student idea → AI review)</li><li><code>docs/design.md</code> + Architecture Diagram</li><li>Working Transfer Model + Self-Bias PoC</li><li>Transfer Curve มีแกนและหน่วยครบ</li><li><code>docs/validation.md</code> อย่างน้อย 4 Cases</li><li>GitHub URL + Commit SHA</li></ul>
+</div>
+<div class="tile"><b>ทบทวนตัวเองก่อนส่ง</b>
+<ol><li>ข้อเสนอใดของโปรเจกต์ที่นักศึกษาคิดเองก่อนใช้ AI?</li><li>ฟังก์ชัน Python ใดรับพารามิเตอร์ JFET และคืนผลอะไร?</li><li>เพราะเหตุใดจึงใช้สมการ Shockley ไม่ได้ในทุกสภาวะ?</li><li>รู้ได้อย่างไรว่าคำตอบ Self-Bias เป็น Physical Root?</li><li>Acceptance Criteria ข้อไหนตรวจได้จากหลักฐานใด?</li></ol>
+</div></div>
+<h3>Rubric · 10 คะแนน</h3>
+<div class="scroll"><table><thead><tr><th>เกณฑ์</th><th>คะแนน</th><th>สิ่งที่คุณควรแสดงให้เห็น</th></tr></thead><tbody>
+<tr><td>Individual Brainstorm + Scope/Requirements</td><td>2</td><td>ไอเดียก่อน AI และ Requirements ชัด ตรวจได้</td></tr>
+<tr><td>Architecture / Data Contract</td><td>2</td><td>Diagram สอดคล้องกับโมดูลจริงและหน่วยถูกต้อง</td></tr>
+<tr><td>Working Python Transfer + Self-Bias</td><td>3</td><td>โปรแกรมรันจริง แสดงกราฟและ Q-point มี Validation</td></tr>
+<tr><td>Engineering Verification</td><td>2</td><td>ผลอ้างอิง บันทึกกรณีทดสอบ ตรวจ Physical Region</td></tr>
+<tr><td>GitHub / README / Reproducibility</td><td>1</td><td>เปิด Repository ใหม่ของตนเองและรันซ้ำได้ตามคำอธิบาย</td></tr>
+<tr><th>รวม</th><th>10</th><th></th></tr>
+</tbody></table></div>
+<div class="notice"><strong>Definition of Done:</strong> โครงงานใหม่มีการตัดสินใจของคุณเองเป็นหลัก, Requirements &amp; Diagram เชื่อมกับโค้ดจริง, โปรแกรมคำนวณ JFET Transfer และ Self-Bias ได้จาก Input ปัจจุบัน, ตรวจช่วงการทำงานและคำตอบแล้ว, พร้อมมี GitHub Evidence ตรวจย้อนหลังได้</div>
+<h3>คำสั่ง Git สำหรับส่งงาน</h3>
+<p>เปิด Terminal ในโฟลเดอร์โปรเจกต์ JFET และใช้คำสั่งด้านล่าง; จากนั้นสร้าง Empty Repository บน GitHub แล้วแทน <code>YOUR_USERNAME</code> ด้วยชื่อบัญชีของคุณ</p>
+<pre><code>git status
+git add .
+git commit -m "lab5: jfet design and verification"
+git rev-parse HEAD
+git remote add origin https://github.com/YOUR_USERNAME/jfet-analyzer.git
+git push -u origin main</code></pre>
+<p class="soft">หากตั้ง Remote ชื่อ origin ไปแล้ว ไม่ต้องสั่ง <code>git remote add</code> ซ้ำ ตรวจด้วย <code>git remote -v</code> ก่อน Push</p>
+<div class="notice"><strong>✓ ตรวจว่าเสร็จ:</strong> เปิด URL Repository ของคุณบน GitHub ได้จริง มี <code>README.md</code>, โค้ด, เอกสารและกราฟครบ และคัดลอก SHA จาก <code>git rev-parse HEAD</code> ส่ง Moodle แล้ว</div>
+</section>
+<section id="references">
+<p class="kicker">11 / REFERENCES</p><h2>แหล่งความรู้สำหรับตรวจสอบ</h2>
+<p>เนื้อหาทางวิศวกรรมในใบงานนี้เป็น <strong>แบบจำลอง DC แบบอุดมคติสำหรับการสอน</strong> ไม่ใช่คำรับรองประสิทธิภาพของอุปกรณ์จริงในทุกบริเวณการทำงาน</p>
+<ul>
+<li><a href="https://mevlsi-iitkgp.vlabs.ac.in/exp/n-channel-jfet/theory.html" target="_blank" rel="noopener">IIT Kharagpur Virtual Labs — N-channel JFET theory</a> (Shockley Model และ Operating Regions)</li>
+<li><a href="https://github.com/obra/superpowers" target="_blank" rel="noopener">Superpowers — GitHub</a></li>
+<li><a href="https://opencode.ai/docs/skills/" target="_blank" rel="noopener">OpenCode — Agent Skills</a></li>
+<li>ENG29 2121 Syllabus ภาค 2/2569 — Week 5: Requirements, Acceptance Criteria และ Software Design (CLO3)</li>
+</ul>
+</section>
+</main>
+</div>
+<footer><p>ENG29 2121 · Lab 05 · สื่อสำหรับการเรียนการสอน · Self-contained HTML (Inline SVG, no external runtime)</p></footer>
+</body></html>

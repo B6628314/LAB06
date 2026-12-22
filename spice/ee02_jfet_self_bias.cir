@@ -1,0 +1,12 @@
+* EE02 — N-channel JFET Self-Bias Q-point reference netlist
+* Reference: VDD=15 V, RD=2 kOhm, RS=1 kOhm, RG=1000 kOhm, IDSS=8 mA, VP=-4 V
+* NJF beta = IDSS / VP^2 = 8 mA / 16 V^2 = 0.5 mA/V^2
+VDD 1 0 DC 15
+RD 1 2 2k
+J1 2 3 4 JFET_N
+RS 4 0 1k
+RG 3 0 1Meg
+.model JFET_N NJF(VTO=-4 BETA=0.5m LAMBDA=0)
+.op
+.print op v(2) v(3) v(4) i(VDD)
+.end
